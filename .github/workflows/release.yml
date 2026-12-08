@@ -1,0 +1,80 @@
+name: release
+
+# Attach xpra-apps.tar.gz to every published release, so that
+# https://github.com/opasch/xpra-apps/releases/latest/download/xpra-apps.tar.gz
+# always serves the newest version. Can also be run by hand for an existing tag.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and attach (e.g. v0.1.0)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  tarball:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      ASSET: xpra-apps.tar.gz
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check that the tag matches the client's VERSION
+        run: |
+          version=$(git show "$TAG:bin/xpra-apps" | sed -n 's/^VERSION=//p')
+          if [ "v$version" != "$TAG" ]; then
+              echo "::error::tag $TAG doesn't match VERSION=$version in bin/xpra-apps"
+              exit 1
+          fi
+          echo "VERSION=$version" >>"$GITHUB_ENV"
+
+      - name: Build the tarball
+        run: |
+          git archive --format=tar.gz --prefix="xpra-apps-$VERSION/" -o "$ASSET" "$TAG"
+          sha=$(sha256sum "$ASSET" | cut -d' ' -f1)
+          echo "SHA=$sha" >>"$GITHUB_ENV"
+          echo "built $ASSET for $TAG, sha256 $sha"
+
+      - name: Attach it to the release
+        run: |
+          # Re-uploading an identical file would reset its download count, so skip it.
+          current=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+              --jq ".assets[] | select(.name == \"$ASSET\") | .digest")
+          if [ "$current" = "sha256:$SHA" ]; then
+              echo "$ASSET is already attached and identical; leaving it alone"
+          else
+              gh release upload "$TAG" "$ASSET" --clobber
+          fi
+
+      - name: Add the checksum to the release notes
+        run: |
+          gh release view "$TAG" --json body --jq .body >notes.md
+          python3 - <<'EOF'
+          import os, re, pathlib
+          notes = pathlib.Path("notes.md")
+          body = notes.read_text().rstrip("\n")
+          asset, sha = os.environ["ASSET"], os.environ["SHA"]
+          line = f"SHA-256 of `{asset}`: `{sha}`"
+          pattern = re.compile(r"^SHA-256 of `" + re.escape(asset) + r"`: `[0-9a-f]+`$", re.M)
+          if pattern.search(body):
+              body = pattern.sub(line, body)
+          else:
+              body += (
+                  "\n\n## Download\n\n"
+                  f"`{asset}` below contains this release. To get the latest release from the command line:\n\n"
+                  "```sh\n"
+                  f"curl -fsSL https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/latest/download/{asset} | tar -xz\n"
+                  "```\n\n" + line
+              )
+          notes.write_text(body + "\n")
+          EOF
+          gh release edit "$TAG" --notes-file notes.md
