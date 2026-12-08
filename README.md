@@ -204,6 +204,10 @@ If you want a whole remote desktop rather than single windows, look at
 [X2Go](https://wiki.x2go.org/) or xpra's own desktop mode. On Wayland-to-Wayland
 setups, [waypipe](https://gitlab.freedesktop.org/mstoeckl/waypipe) is another option.
 
+## Changes
+
+See the [changelog](CHANGELOG.md) for what's new in each release.
+
 ## License
 
 [MIT](LICENSE). xpra is a separate project under its own license (GPL-2.0-or-later)
