@@ -1,0 +1,23 @@
+# xpra-apps app list, on the SERVER.
+# Copy to ~/.config/xpra-apps/apps.conf (install.sh does this for you).
+#
+# One app per line:   NAME   DISPLAY   COMMAND
+#
+#   NAME     letters, digits, '_', '.', '-'
+#   DISPLAY  an xpra display number unique to this app (e.g. 100),
+#            or "tmux" for a terminal app run in a tmux session
+#   COMMAND  the rest of the line, run by bash as a login shell
+#
+# Check the file with:  xpra-apps-server check
+
+# A browser that runs on the server's network. A separate profile keeps it
+# from clashing with a browser you also use directly on the server.
+chrome      100   exec google-chrome --user-data-dir="$HOME/.config/chrome-xpra" --no-first-run --disable-gpu
+
+# A simple test app.
+xterm       101   exec xterm
+
+# A CLI tool in a tmux session you can detach from and reattach to later.
+# Tools installed with nvm need their PATH set here, since nvm is normally
+# loaded only in interactive shells.
+#codex-cli  tmux  cd ~/projects/myproject && . ~/.nvm/nvm.sh && exec codex

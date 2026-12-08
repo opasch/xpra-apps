@@ -1,0 +1,23 @@
+# xpra-apps client settings.
+# Copy to ~/.config/xpra-apps/config (install.sh does this for you).
+
+# SSH host of your server. Best set up as an alias in ~/.ssh/config,
+# with your key and user, so `ssh myserver` works without a password prompt.
+REMOTE_HOST=myserver
+
+# Where xpra-apps-server lives on the server (default shown).
+#REMOTE_CMD='~/.local/bin/xpra-apps-server'
+
+# Extra options for the client's own SSH calls (default shown).
+#SSH_OPTS='-o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3'
+
+# Path to the xpra client. Found automatically on Linux and in
+# /Applications/Xpra.app on macOS; set it only if yours is elsewhere.
+#XPRA=/Applications/Xpra.app/Contents/MacOS/Xpra
+
+# Options passed to `xpra attach` (default shown).
+#XPRA_ATTACH_OPTS='--ssh=ssh --opengl=no --notifications=no --audio=no --system-tray=no'
+
+# Environment variables for the xpra client.
+# On ChromeOS (Crostini), forcing X11 avoids window glitches:
+#XPRA_ENV='GDK_BACKEND=x11'

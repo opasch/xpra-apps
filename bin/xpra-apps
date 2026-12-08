@@ -1,0 +1,219 @@
+#!/usr/bin/env bash
+# xpra-apps: open GUI apps running on a remote Linux server as local windows.
+#
+# Client side. Runs on Linux (including ChromeOS Crostini) and macOS.
+# Kept compatible with bash 3.2, the version macOS ships.
+
+set -u
+
+VERSION=0.1.0
+CONFIG=${XPRA_APPS_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/xpra-apps/config}
+
+# Defaults. Override any of these in $CONFIG.
+REMOTE_HOST=
+# shellcheck disable=SC2088 # the tilde is expanded by the remote shell
+REMOTE_CMD='~/.local/bin/xpra-apps-server'
+SSH_OPTS='-o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=3'
+XPRA=
+XPRA_ENV=
+XPRA_ATTACH_OPTS='--ssh=ssh --opengl=no --notifications=no --audio=no --system-tray=no'
+ATTACH_CHECK_SECONDS=3
+LOG_DIR=${XDG_CACHE_HOME:-$HOME/.cache}/xpra-apps
+
+die() { echo "xpra-apps: $*" >&2; exit 1; }
+
+usage() {
+    cat <<EOF
+xpra-apps $VERSION: open GUI apps running on a remote server as local windows
+
+Usage:
+  xpra-apps list              List the server's apps and whether they are running
+  xpra-apps open NAME         Start NAME on the server if needed, then show it here
+  xpra-apps open -f NAME      Same, but replace a window that is already attached
+  xpra-apps detach NAME       Close the local window; the app keeps running remotely
+  xpra-apps close NAME        Close the local window and stop the app on the server
+  xpra-apps log NAME          Show the local client log for NAME
+  xpra-apps version
+
+Apps are defined on the server in ~/.config/xpra-apps/apps.conf.
+Client settings are read from: $CONFIG
+EOF
+}
+
+if [ -f "$CONFIG" ]; then
+    # shellcheck source=/dev/null
+    . "$CONFIG"
+fi
+
+check_name() {
+    case "$1" in
+        ''|*[!A-Za-z0-9_.-]*) die "invalid app name '$1' (use letters, digits, '_', '.', '-')" ;;
+    esac
+}
+
+need_host() {
+    [ -n "$REMOTE_HOST" ] || die "REMOTE_HOST is not set; edit $CONFIG"
+}
+
+find_xpra() {
+    [ -n "$XPRA" ] && return
+    if command -v xpra >/dev/null 2>&1; then
+        XPRA=xpra
+    elif [ -x /Applications/Xpra.app/Contents/MacOS/Xpra ]; then
+        XPRA=/Applications/Xpra.app/Contents/MacOS/Xpra
+    else
+        die "xpra not found; install it from https://xpra.org/ or set XPRA in $CONFIG"
+    fi
+}
+
+# Run the server-side helper. App names are validated, so no extra quoting is needed.
+remote() {
+    # SSH_OPTS is split into words on purpose; the command is meant to expand locally.
+    # shellcheck disable=SC2086,SC2029
+    ssh $SSH_OPTS "$REMOTE_HOST" "$REMOTE_CMD $*"
+}
+
+# ERE matching the local "xpra attach" process for display $1.
+attach_pattern() {
+    printf 'attach ssh://%s/%s( |$)' "$(printf '%s' "$REMOTE_HOST" | sed 's/[.]/\\./g')" "$1"
+}
+
+is_attached() { pgrep -f "$(attach_pattern "$1")" >/dev/null 2>&1; }
+
+# Stop the local client for display $1. The xpra client sometimes hangs while
+# exiting after SIGTERM, so force it after a few seconds.
+kill_attached() {
+    pat=$(attach_pattern "$1")
+    pkill -f "$pat" >/dev/null 2>&1 || return 0
+    i=0
+    while pgrep -f "$pat" >/dev/null 2>&1; do
+        i=$((i + 1))
+        if [ "$i" -gt 6 ]; then
+            pkill -9 -f "$pat" >/dev/null 2>&1
+            break
+        fi
+        sleep 0.5
+    done
+    return 0
+}
+
+display_file() { echo "$LOG_DIR/$1.display"; }
+
+cmd_list() {
+    need_host
+    out=$(remote list) || die "could not reach $REMOTE_HOST"
+    printf '%-16s %-8s %-9s %s\n' APP TARGET SERVER LOCAL
+    printf '%s\n' "$out" | while IFS="$(printf '\t')" read -r name target state; do
+        [ -n "$name" ] || continue
+        here=-
+        case "$target" in
+            tmux) ;;
+            *) if is_attached "$target"; then here=attached; else here=no; fi ;;
+        esac
+        printf '%-16s %-8s %-9s %s\n' "$name" "$target" "$state" "$here"
+    done
+}
+
+cmd_open() {
+    force=no
+    if [ "${1:-}" = "-f" ]; then force=yes; shift; fi
+    name=${1:-}
+    check_name "$name"
+    need_host
+
+    out=$(remote start "$name") || die "could not start '$name' on $REMOTE_HOST"
+    case "$out" in
+        tmux)
+            # shellcheck disable=SC2086,SC2029
+            exec ssh -t $SSH_OPTS "$REMOTE_HOST" "$REMOTE_CMD attach $name"
+            ;;
+        display=*' new')
+            d=${out#display=}; d=${d% new}; new=yes
+            ;;
+        display=*)
+            d=${out#display=}; new=no
+            ;;
+        *)
+            die "unexpected reply from server: $out"
+            ;;
+    esac
+
+    find_xpra
+    mkdir -p "$LOG_DIR"
+    echo "$d" >"$(display_file "$name")"
+
+    if is_attached "$d"; then
+        # A window left over from a session that has since ended is useless.
+        [ "$new" = yes ] && force=yes
+        if [ "$force" = no ]; then
+            echo "$name is already open here (display :$d). Use 'open -f' to reattach."
+            return 0
+        fi
+        kill_attached "$d"
+        sleep 1
+    fi
+
+    log="$LOG_DIR/$name.log"
+    # Detach fully from this terminal so closing it doesn't close the window.
+    # shellcheck disable=SC2086 # XPRA_ENV and XPRA_ATTACH_OPTS are word lists
+    if command -v setsid >/dev/null 2>&1; then
+        setsid env $XPRA_ENV "$XPRA" attach "ssh://$REMOTE_HOST/$d" $XPRA_ATTACH_OPTS \
+            </dev/null >"$log" 2>&1 &
+    else
+        nohup env $XPRA_ENV "$XPRA" attach "ssh://$REMOTE_HOST/$d" $XPRA_ATTACH_OPTS \
+            </dev/null >"$log" 2>&1 &
+    fi
+
+    # Make sure the client survived its first seconds instead of failing silently.
+    sleep "$ATTACH_CHECK_SECONDS"
+    # A fresh session can end right away if the app quits after starting,
+    # e.g. an app that allows one instance and is already running elsewhere.
+    if [ "$new" = yes ] && [ "$(remote status "$name")" != running ]; then
+        kill_attached "$d"
+        die "'$name' quit right after starting. If it allows only one instance, check that it isn't already running on the server."
+    fi
+    if ! is_attached "$d"; then
+        echo "xpra-apps: the xpra client for '$name' exited; last lines of $log:" >&2
+        tail -n 15 "$log" >&2
+        exit 1
+    fi
+    echo "$name opened (display :$d). Log: $log"
+}
+
+cmd_detach() {
+    name=${1:-}
+    check_name "$name"
+    f=$(display_file "$name")
+    [ -f "$f" ] || die "no record of '$name' being opened from this machine"
+    kill_attached "$(cat "$f")"
+    echo "$name detached; it is still running on the server."
+}
+
+cmd_close() {
+    name=${1:-}
+    check_name "$name"
+    need_host
+    f=$(display_file "$name")
+    [ -f "$f" ] && kill_attached "$(cat "$f")"
+    remote stop "$name" || die "could not stop '$name' on $REMOTE_HOST"
+    rm -f "$f"
+}
+
+cmd_log() {
+    name=${1:-}
+    check_name "$name"
+    log="$LOG_DIR/$name.log"
+    [ -f "$log" ] || die "no log for '$name' yet"
+    tail -n 50 "$log"
+}
+
+case "${1:-}" in
+    list|ls)        shift; cmd_list "$@" ;;
+    open|start)     shift; cmd_open "$@" ;;
+    detach)         shift; cmd_detach "$@" ;;
+    close|stop)     shift; cmd_close "$@" ;;
+    log)            shift; cmd_log "$@" ;;
+    version|--version|-V) echo "xpra-apps $VERSION" ;;
+    help|--help|-h|'') usage ;;
+    *) usage >&2; exit 2 ;;
+esac

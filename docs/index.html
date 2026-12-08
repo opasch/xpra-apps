@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xpra-apps</title>
+<meta name="description" content="Open GUI apps running on your Linux server as local windows on a Chromebook, Mac or Linux laptop, with one command over SSH.">
+<style>
+  :root {
+    --bg: #fbfbf9; --fg: #1d1f21; --muted: #5c6166; --line: #e3e3de;
+    --code-bg: #f1f1ec; --accent: #2a6f5b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181a; --fg: #e6e6e3; --muted: #9ba1a6; --line: #2c2f33;
+            --code-bg: #202326; --accent: #6cc4a6; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 16px 80px; }
+  h1 { font-size: 2.4rem; margin: 0 0 .25rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.3rem; margin: 2.6rem 0 .6rem; }
+  .lede { font-size: 1.2rem; color: var(--muted); margin: 0 0 1.8rem; }
+  a { color: var(--accent); }
+  pre, code { font: 14.5px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px;
+        padding: 14px 16px; overflow-x: auto; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre code { background: none; padding: 0; }
+  .muted { color: var(--muted); }
+  ul { padding-left: 1.2rem; }
+  li { margin: .3rem 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+          gap: 12px; margin-top: 1rem; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .card strong { display: block; margin-bottom: .2rem; }
+  .card span { color: var(--muted); font-size: .95rem; }
+  .button { display: inline-block; margin-top: .4rem; padding: 9px 16px; border-radius: 8px;
+            background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 600; }
+  footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line);
+           color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>xpra-apps</h1>
+  <p class="lede">Open GUI apps that run on your Linux server as ordinary windows on your
+    Chromebook, Mac or Linux laptop. It's one command over SSH.</p>
+
+<pre><code>$ xpra-apps open chrome
+chrome opened (display :100).</code></pre>
+
+  <p>The app keeps running on the server when you close the window or your laptop sleeps.
+    Run <code>open</code> again, from the same laptop or another one, and it's back.
+    Terminal tools can run in a tmux session the same way.</p>
+
+  <a class="button" href="https://github.com/OWNER/xpra-apps">View on GitHub</a>
+
+  <h2>What you get</h2>
+  <div class="grid">
+    <div class="card"><strong>One line per app</strong><span>A single config file on the server instead of a script per app.</span></div>
+    <div class="card"><strong>No duplicates</strong><span>Reuses running sessions and windows that are already open.</span></div>
+    <div class="card"><strong>Fails clearly</strong><span>SSH timeouts, a check that the window opened, and the log when it didn't.</span></div>
+    <div class="card"><strong>Three platforms</strong><span>Linux, ChromeOS (Crostini) and macOS clients from the same script.</span></div>
+  </div>
+
+  <h2>Install</h2>
+  <p>On the server (Linux, with <a href="https://xpra.org/">xpra</a> installed):</p>
+<pre><code>git clone https://github.com/OWNER/xpra-apps.git
+cd xpra-apps &amp;&amp; ./install.sh server
+nano ~/.config/xpra-apps/apps.conf</code></pre>
+
+<pre><code># NAME      DISPLAY  COMMAND
+chrome      100      exec google-chrome --user-data-dir="$HOME/.config/chrome-xpra"
+codex-cli   tmux     cd ~/projects/myproject &amp;&amp; exec codex</code></pre>
+
+  <p>On the laptop (with xpra and key-based SSH to the server):</p>
+<pre><code>git clone https://github.com/OWNER/xpra-apps.git
+cd xpra-apps &amp;&amp; ./install.sh client
+echo 'REMOTE_HOST=myserver' &gt;&gt; ~/.config/xpra-apps/config</code></pre>
+
+  <h2>Use</h2>
+<pre><code>xpra-apps list            # what's running on the server, what's open here
+xpra-apps open chrome     # start if needed, show the window
+xpra-apps detach chrome   # close the window, keep chrome running
+xpra-apps close chrome    # close the window and stop chrome</code></pre>
+
+  <h2>How it works</h2>
+  <p>The client asks <code>xpra-apps-server</code> over SSH to start the app in its own
+    <a href="https://xpra.org/">xpra</a> session, then attaches an xpra client to that
+    session. xpra does the window forwarding; xpra-apps is the small amount of glue that
+    makes it a single, dependable command.</p>
+  <p class="muted">Apps aren't bundled. Install them on the server under their own licenses.
+    For a full remote desktop rather than single windows, see X2Go or xpra's desktop mode.</p>
+
+  <footer>MIT licensed. Not affiliated with the xpra project.</footer>
+</main>
+</body>
+</html>
