@@ -165,7 +165,8 @@ through a VPN or mesh network (Tailscale, NordVPN Meshnet, …), check that the
 server's name resolves *inside* the container: `ssh myserver` must work from
 the Linux terminal, not just from ChromeOS.
 
-**macOS.** The client works with the bash 3.2 that macOS ships. Put
+**macOS.** See the [Mac setup checklist](docs/macos.md) for step-by-step
+instructions. The client works with the bash 3.2 that macOS ships. Put
 `~/.local/bin` on your `PATH` in `~/.zprofile`. `--ssh=ssh` (in the default
 `XPRA_ATTACH_OPTS`) makes xpra use OpenSSH, so it follows your
 `~/.ssh/config`.
