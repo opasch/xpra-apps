@@ -7,6 +7,18 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- A changelog, and a latest-release badge in the README.
+- Contributing guidelines (`CONTRIBUTING.md`).
+- Issue forms for bug reports, feature requests and setup reports, with
+  links to the troubleshooting guide and the Mac setup checklist.
+- A pull request template with a testing checklist.
+- The Contributor Covenant 2.1 code of conduct, with reports sent through
+  GitHub's private reporting form.
+- A security policy (`SECURITY.md`): how to report vulnerabilities privately,
+  with an acknowledgement within 7 days.
+
 ## [0.1.0] - 2026-12-08
 
 First release.
