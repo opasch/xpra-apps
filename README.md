@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/opasch/xpra-apps/actions/workflows/lint.yml"><img alt="lint status" src="https://github.com/opasch/xpra-apps/actions/workflows/lint.yml/badge.svg"></a>
+  <a href="https://github.com/opasch/xpra-apps/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/opasch/xpra-apps/total?color=1f7a5c"></a>
   <a href="https://github.com/opasch/xpra-apps/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/opasch/xpra-apps?color=1f7a5c"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1f7a5c"></a>
   <a href="CODE_OF_CONDUCT.md"><img alt="Contributor Covenant 2.1" src="https://img.shields.io/badge/Contributor%20Covenant-2.1-1f7a5c"></a>
@@ -64,11 +65,23 @@ licenses.
 
 ## Install
 
-### 1. Server
+Get the code on both machines, either with git (easy to update with `git pull`):
 
 ```sh
 git clone https://github.com/opasch/xpra-apps.git
 cd xpra-apps
+```
+
+or by downloading the latest release:
+
+```sh
+curl -fsSL https://github.com/opasch/xpra-apps/releases/latest/download/xpra-apps.tar.gz | tar -xz
+cd xpra-apps-*
+```
+
+### 1. Server
+
+```sh
 ./install.sh server
 ```
 
@@ -105,8 +118,6 @@ to keep the key's passphrase in the Keychain.
 ### 3. Client
 
 ```sh
-git clone https://github.com/opasch/xpra-apps.git
-cd xpra-apps
 ./install.sh client
 ```
 

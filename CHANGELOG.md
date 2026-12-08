@@ -9,7 +9,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
-- A changelog, and latest-release and code of conduct badges in the README.
+- A changelog, and downloads, latest-release and code of conduct badges in the README.
+- A download option in the install instructions, using the `xpra-apps.tar.gz`
+  file now attached to each release.
 - Contributing guidelines (`CONTRIBUTING.md`).
 - Issue forms for bug reports, feature requests and setup reports, with
   links to the troubleshooting guide and the Mac setup checklist.
