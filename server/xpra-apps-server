@@ -81,7 +81,7 @@ is_ready() { (timeout 5 xpra id ":$1") >/dev/null 2>&1; }
 # X server. Found through their environment, since apps fork helpers freely.
 app_pids() {
     local f pid comm
-    for f in $(grep -lazxF "DISPLAY=:$1" /proc/[0-9]*/environ 2>/dev/null); do
+    grep -lazxF "DISPLAY=:$1" /proc/[0-9]*/environ 2>/dev/null | while read -r f; do
         pid=${f#/proc/}; pid=${pid%/environ}
         [ "$pid" = "$$" ] && continue
         comm=$(cat "/proc/$pid/comm" 2>/dev/null) || continue
