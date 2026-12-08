@@ -22,9 +22,9 @@ Please include:
 - Steps to reproduce, or a minimal example
 - The xpra-apps version, and your client and server OS
 
-This is a small project maintained in spare time. I'll acknowledge reports
-as soon as I can, keep you updated while working on a fix, and credit you in
-the release notes unless you'd rather not be named.
+I'll acknowledge your report within **7 days**, keep you updated while
+working on a fix, and credit you in the release notes unless you'd rather not
+be named.
 
 ## Scope
 
