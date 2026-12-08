@@ -9,7 +9,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
-- A changelog, and a latest-release badge in the README.
+- A changelog, and latest-release and code of conduct badges in the README.
 - Contributing guidelines (`CONTRIBUTING.md`).
 - Issue forms for bug reports, feature requests and setup reports, with
   links to the troubleshooting guide and the Mac setup checklist.
