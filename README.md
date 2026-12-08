@@ -1,12 +1,25 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <img alt="xpra-apps: your server's apps, as windows on your laptop" src="docs/assets/banner-light.svg" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/opasch/xpra-apps/actions/workflows/lint.yml"><img alt="lint status" src="https://github.com/opasch/xpra-apps/actions/workflows/lint.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1f7a5c"></a>
+  <img alt="Clients: Linux, ChromeOS, macOS" src="https://img.shields.io/badge/clients-Linux%20%7C%20ChromeOS%20%7C%20macOS-1f7a5c">
+  <img alt="Written in bash" src="https://img.shields.io/badge/written%20in-bash-1f7a5c">
+</p>
+
 # xpra-apps
 
 Open GUI apps that run on your Linux server as ordinary windows on your laptop,
 whether it's a Chromebook, a Mac, or another Linux machine. It's one command over SSH.
 
-```console
-$ xpra-apps open chrome
-chrome opened (display :100). Log: ~/.cache/xpra-apps/chrome.log
-```
+<p align="center">
+  <img alt="Terminal: xpra-apps list shows the server's apps; xpra-apps open chrome opens its window; detach keeps it running" src="docs/assets/demo.svg" width="760">
+</p>
 
 The app keeps running on the server when you close the window or the laptop
 sleeps. The next `open` puts it back on screen, from the same laptop or a
@@ -24,14 +37,10 @@ the real work of forwarding windows. What xpra-apps adds:
 
 ## How it works
 
-```
- laptop                                   server (Linux)
- ──────                                   ──────────────
- xpra-apps open chrome ──ssh──────────▶  xpra-apps-server start chrome
-                                           └─ xpra start :100 (if not running)
-                       ◀──"display=100"──
- xpra attach ssh://server/100 ═══ssh════▶  xpra session :100 ── chrome
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-it-works-dark.svg">
+  <img alt="1. The client asks xpra-apps-server over SSH to start chrome. 2. The server replies with its display number. 3. The client attaches to that xpra session over SSH, and chrome's window appears on the laptop." src="docs/assets/how-it-works-light.svg" width="100%">
+</picture>
 
 `xpra-apps-server` reads `~/.config/xpra-apps/apps.conf` on the server and
 starts each app in its own xpra session (or tmux session). The client asks the
