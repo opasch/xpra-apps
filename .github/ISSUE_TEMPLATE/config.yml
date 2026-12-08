@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Troubleshooting guide
+    url: https://github.com/opasch/xpra-apps#troubleshooting
+    about: Common errors and how to fix them.
+  - name: Mac setup checklist
+    url: https://github.com/opasch/xpra-apps/blob/main/docs/macos.md
+    about: Step-by-step setup for macOS clients.

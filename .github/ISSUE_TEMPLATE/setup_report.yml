@@ -1,0 +1,52 @@
+name: Setup report
+description: Tell us whether xpra-apps works on your platform or with a particular app.
+title: "Setup report: "
+labels: ["setup report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports of what works (and what doesn't) help other people and show where to focus, especially for macOS clients and desktop apps.
+  - type: dropdown
+    id: result
+    attributes:
+      label: Did it work?
+      options:
+        - Yes, everything worked
+        - Partly (see notes)
+        - No
+    validations:
+      required: true
+  - type: dropdown
+    id: client-os
+    attributes:
+      label: Client OS
+      options:
+        - Linux
+        - ChromeOS (Crostini)
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: "`xpra-apps version`, `xpra --version` on both ends, and the client/server OS versions."
+      placeholder: "xpra-apps 0.1.0 · client xpra 7.0 on macOS 15.2 · server xpra 7.0 on Debian 12"
+    validations:
+      required: true
+  - type: textarea
+    id: apps
+    attributes:
+      label: Apps tried
+      description: The apps you ran, ideally with their lines from apps.conf.
+      placeholder: |
+        firefox  100  exec firefox --no-remote
+        code     101  exec code --ozone-platform=x11 --disable-gpu
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything that needed a workaround, looked wrong, or felt slow (e.g. HiDPI scaling, keyboard shortcuts, clipboard).

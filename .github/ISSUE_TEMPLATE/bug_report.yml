@@ -1,0 +1,63 @@
+name: Bug report
+description: Something doesn't work as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please remove hostnames, usernames and anything else private from the output you paste.
+        Many problems are covered in the README's [troubleshooting](https://github.com/opasch/xpra-apps#troubleshooting) section.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected, and what happened instead.
+      placeholder: |
+        I ran `xpra-apps open chrome` and expected a window, but...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command output
+      description: The full output of the command that failed.
+      render: console
+    validations:
+      required: true
+  - type: textarea
+    id: client-log
+    attributes:
+      label: Client log
+      description: The output of `xpra-apps log NAME`.
+      render: text
+  - type: textarea
+    id: server-log
+    attributes:
+      label: Server log
+      description: If the app didn't start, the end of `~/.cache/xpra-apps-server/NAME.xpra.log` on the server.
+      render: text
+  - type: input
+    id: app-line
+    attributes:
+      label: The app's line from apps.conf
+      placeholder: chrome  100  exec google-chrome --no-first-run
+  - type: dropdown
+    id: client-os
+    attributes:
+      label: Client OS
+      options:
+        - Linux
+        - ChromeOS (Crostini)
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: "`xpra-apps version`, `xpra --version` on both ends, and the client/server OS versions."
+      placeholder: "xpra-apps 0.1.0 · client xpra 7.0 on macOS 15.2 · server xpra 7.0 on Ubuntu 24.04"
+    validations:
+      required: true
