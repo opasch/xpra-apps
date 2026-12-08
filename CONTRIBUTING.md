@@ -3,6 +3,8 @@
 Thanks for your interest! Bug reports, fixes, and notes on platforms or apps
 that do or don't work are all welcome.
 
+This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By taking part, you agree to uphold it.
+
 ## Reporting a bug
 
 [Open an issue](https://github.com/opasch/xpra-apps/issues) and include:
