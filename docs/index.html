@@ -54,7 +54,7 @@ chrome opened (display :100).</code></pre>
     Run <code>open</code> again, from the same laptop or another one, and it's back.
     Terminal tools can run in a tmux session the same way.</p>
 
-  <a class="button" href="https://github.com/OWNER/xpra-apps">View on GitHub</a>
+  <a class="button" href="https://github.com/opasch/xpra-apps">View on GitHub</a>
 
   <h2>What you get</h2>
   <div class="grid">
@@ -66,7 +66,7 @@ chrome opened (display :100).</code></pre>
 
   <h2>Install</h2>
   <p>On the server (Linux, with <a href="https://xpra.org/">xpra</a> installed):</p>
-<pre><code>git clone https://github.com/OWNER/xpra-apps.git
+<pre><code>git clone https://github.com/opasch/xpra-apps.git
 cd xpra-apps &amp;&amp; ./install.sh server
 nano ~/.config/xpra-apps/apps.conf</code></pre>
 
@@ -75,7 +75,7 @@ chrome      100      exec google-chrome --user-data-dir="$HOME/.config/chrome-xp
 codex-cli   tmux     cd ~/projects/myproject &amp;&amp; exec codex</code></pre>
 
   <p>On the laptop (with xpra and key-based SSH to the server):</p>
-<pre><code>git clone https://github.com/OWNER/xpra-apps.git
+<pre><code>git clone https://github.com/opasch/xpra-apps.git
 cd xpra-apps &amp;&amp; ./install.sh client
 echo 'REMOTE_HOST=myserver' &gt;&gt; ~/.config/xpra-apps/config</code></pre>
 

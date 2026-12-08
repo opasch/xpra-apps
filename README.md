@@ -56,7 +56,7 @@ licenses.
 ### 1. Server
 
 ```sh
-git clone https://github.com/OWNER/xpra-apps.git
+git clone https://github.com/opasch/xpra-apps.git
 cd xpra-apps
 ./install.sh server
 ```
@@ -94,7 +94,7 @@ to keep the key's passphrase in the Keychain.
 ### 3. Client
 
 ```sh
-git clone https://github.com/OWNER/xpra-apps.git
+git clone https://github.com/opasch/xpra-apps.git
 cd xpra-apps
 ./install.sh client
 ```
