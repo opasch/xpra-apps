@@ -9,6 +9,7 @@
   <a href="https://github.com/opasch/xpra-apps/actions/workflows/lint.yml"><img alt="lint status" src="https://github.com/opasch/xpra-apps/actions/workflows/lint.yml/badge.svg"></a>
   <a href="https://github.com/opasch/xpra-apps/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/opasch/xpra-apps?color=1f7a5c"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1f7a5c"></a>
+  <a href="CODE_OF_CONDUCT.md"><img alt="Contributor Covenant 2.1" src="https://img.shields.io/badge/Contributor%20Covenant-2.1-1f7a5c"></a>
   <img alt="Clients: Linux, ChromeOS, macOS" src="https://img.shields.io/badge/clients-Linux%20%7C%20ChromeOS%20%7C%20macOS-1f7a5c">
   <img alt="Written in bash" src="https://img.shields.io/badge/written%20in-bash-1f7a5c">
 </p>
