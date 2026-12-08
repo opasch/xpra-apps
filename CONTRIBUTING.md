@@ -20,6 +20,8 @@ Remove hostnames, usernames and anything else private before posting.
 
 Reports from macOS are especially useful, since that's the least tested client.
 
+To report a security problem, follow the [security policy](SECURITY.md) instead of opening a public issue.
+
 ## Scope
 
 xpra-apps is deliberately a thin wrapper: xpra does the real work, and the
