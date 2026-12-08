@@ -5,66 +5,142 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>xpra-apps</title>
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<meta property="og:image" content="https://opasch.github.io/xpra-apps/assets/social-preview.png">
 <meta name="description" content="Open GUI apps running on your Linux server as local windows on a Chromebook, Mac or Linux laptop, with one command over SSH.">
+<meta property="og:title" content="xpra-apps">
+<meta property="og:description" content="Your server's apps, as windows on your laptop. One command over SSH, powered by xpra.">
+<meta property="og:image" content="https://opasch.github.io/xpra-apps/assets/social-preview.png">
+<meta property="og:url" content="https://opasch.github.io/xpra-apps/">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
-    --bg: #fbfbf9; --fg: #1d1f21; --muted: #5c6166; --line: #e3e3de;
-    --code-bg: #f1f1ec; --accent: #2a6f5b;
+    --bg: #ffffff; --panel: #f6f8fa; --fg: #1f2328; --muted: #59636e; --line: #d0d7de;
+    --accent: #1f7a5c; --accent-soft: #dff3ea; --on-accent: #ffffff;
+    --server: #2d333b; --server-fg: #ffffff; --code-bg: #f6f8fa;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #16181a; --fg: #e6e6e3; --muted: #9ba1a6; --line: #2c2f33;
-            --code-bg: #202326; --accent: #6cc4a6; }
+    :root {
+      --bg: #0d1117; --panel: #161b22; --fg: #e6edf3; --muted: #9198a1; --line: #30363d;
+      --accent: #4cc38a; --accent-soft: #12352a; --on-accent: #0d1117;
+      --server: #e6edf3; --server-fg: #0d1117; --code-bg: #161b22;
+    }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg);
-         font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 56px 16px 80px; }
-  h1 { font-size: 2.4rem; margin: 0 0 .25rem; letter-spacing: -.02em; }
-  h2 { font-size: 1.3rem; margin: 2.6rem 0 .6rem; }
-  .lede { font-size: 1.2rem; color: var(--muted); margin: 0 0 1.8rem; }
+         font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 0 16px 72px; }
   a { color: var(--accent); }
-  pre, code { font: 14.5px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  img { max-width: 100%; height: auto; display: block; }
+
+  .hero { display: flex; align-items: center; gap: 28px; padding: 64px 0 28px; }
+  .hero svg { flex: none; width: 116px; height: 116px; }
+  .hero h1 { font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1.05; margin: 0;
+             letter-spacing: -0.03em; font-weight: 800; }
+  .hero p { font-size: 1.3rem; color: var(--muted); margin: .5rem 0 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 26px; }
+  .tag { background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .9rem;
+         padding: 3px 14px; border-radius: 999px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
+  .button { display: inline-block; padding: 10px 18px; border-radius: 8px; font-weight: 600;
+            text-decoration: none; border: 1.5px solid var(--accent); }
+  .button.primary { background: var(--accent); color: var(--on-accent); }
+  .button.secondary { color: var(--accent); }
+
+  .demo { margin: 0 auto; border-radius: 12px; }
+  .lede { font-size: 1.1rem; margin: 30px 0 0; }
+
+  h2 { font-size: 1.55rem; margin: 3.2rem 0 1rem; letter-spacing: -0.01em; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card strong { display: block; margin-bottom: 4px; }
+  .card span { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+  .card code { background: var(--bg); border: 1px solid var(--line); }
+  /* Wide images keep a readable size on phones and scroll sideways in place. */
+  .wide { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .wide img { min-width: 600px; }
+
+  ol.steps { padding-left: 1.3rem; }
+  ol.steps li { margin: .35rem 0; }
+
+  pre, code { font: 14.5px/1.55 ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
   pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px;
         padding: 14px 16px; overflow-x: auto; }
   code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
   pre code { background: none; padding: 0; }
   .muted { color: var(--muted); }
-  ul { padding-left: 1.2rem; }
-  li { margin: .3rem 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-          gap: 12px; margin-top: 1rem; }
-  .card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
-  .card strong { display: block; margin-bottom: .2rem; }
-  .card span { color: var(--muted); font-size: .95rem; }
-  .button { display: inline-block; margin-top: .4rem; padding: 9px 16px; border-radius: 8px;
-            background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 600; }
+
   footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line);
-           color: var(--muted); font-size: .9rem; }
+           color: var(--muted); font-size: .92rem; }
+
+  @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: 1fr; }
+    .hero { flex-direction: column; align-items: flex-start; gap: 16px; padding-top: 40px; }
+    .hero svg { width: 84px; height: 84px; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>xpra-apps</h1>
+  <header class="hero">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="0" y="22" width="62" height="70" rx="10" fill="var(--server)"/>
+      <rect x="11" y="36" width="40" height="6" rx="3" fill="var(--server-fg)" opacity=".35"/>
+      <rect x="11" y="50" width="40" height="6" rx="3" fill="var(--server-fg)" opacity=".35"/>
+      <circle cx="16" cy="77" r="4" fill="var(--accent)"/>
+      <rect x="34" y="4" width="64" height="52" rx="9" fill="var(--bg)" stroke="var(--accent)" stroke-width="5"/>
+      <path d="M36.5 20 H95.5" stroke="var(--accent)" stroke-width="4"/>
+      <circle cx="44" cy="12.5" r="2.6" fill="var(--accent)"/>
+      <circle cx="52" cy="12.5" r="2.6" fill="var(--accent)"/>
+      <rect x="44" y="29" width="30" height="5" rx="2.5" fill="var(--accent)" opacity=".55"/>
+      <rect x="44" y="40" width="44" height="5" rx="2.5" fill="var(--accent)" opacity=".3"/>
+    </svg>
+    <div>
+      <h1>xpra-apps</h1>
+      <p>Your server's apps, as windows on your laptop.</p>
+    </div>
+  </header>
+
+  <div class="tags"><span class="tag">Linux</span><span class="tag">ChromeOS</span><span class="tag">macOS</span><span class="tag">MIT licensed</span></div>
+
+  <div class="actions">
+    <a class="button primary" href="https://github.com/opasch/xpra-apps">View on GitHub</a>
+    <a class="button secondary" href="macos.html">Mac setup guide</a>
+  </div>
+
+  <div class="wide">
+    <img class="demo" src="assets/demo.svg" width="820" height="378"
+         alt="Terminal: xpra-apps list shows the server's apps; xpra-apps open chrome opens its window; detach keeps it running">
+  </div>
+
   <p class="lede">Open GUI apps that run on your Linux server as ordinary windows on your
-    Chromebook, Mac or Linux laptop. It's one command over SSH.</p>
-
-<pre><code>$ xpra-apps open chrome
-chrome opened (display :100).</code></pre>
-
-  <p>The app keeps running on the server when you close the window or your laptop sleeps.
-    Run <code>open</code> again, from the same laptop or another one, and it's back.
-    Terminal tools can run in a tmux session the same way.</p>
-
-  <a class="button" href="https://github.com/opasch/xpra-apps">View on GitHub</a>
+    Chromebook, Mac or Linux laptop, with one command over SSH. The app keeps running on the
+    server when you close the window or the laptop sleeps, and the next <code>open</code> puts
+    it back on screen, from the same laptop or a different one. Terminal tools can run in a
+    tmux session the same way.</p>
 
   <h2>What you get</h2>
   <div class="grid">
     <div class="card"><strong>One line per app</strong><span>A single config file on the server instead of a script per app.</span></div>
-    <div class="card"><strong>No duplicates</strong><span>Reuses running sessions and windows that are already open.</span></div>
+    <div class="card"><strong>Starts only when needed</strong><span>Reuses a session that's already running.</span></div>
+    <div class="card"><strong>No duplicate windows</strong><span><code>open</code> does nothing if the app is already on screen.</span></div>
+    <div class="card"><strong>Survives the terminal</strong><span>Closing the terminal you launched it from keeps the window open.</span></div>
     <div class="card"><strong>Fails clearly</strong><span>SSH timeouts, a check that the window opened, and the log when it didn't.</span></div>
     <div class="card"><strong>Three platforms</strong><span>Linux, ChromeOS (Crostini) and macOS clients from the same script.</span></div>
   </div>
+
+  <h2>How it works</h2>
+  <picture class="wide" style="display:block">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.svg">
+    <img src="assets/how-it-works-light.svg" width="1200" height="470"
+         alt="The client asks xpra-apps-server over SSH to start the app, gets back its display number, then attaches to that xpra session over SSH.">
+  </picture>
+  <ol class="steps">
+    <li>You run <code>xpra-apps open chrome</code>. The client asks <code>xpra-apps-server</code> on your server, over SSH, to start chrome if it isn't running.</li>
+    <li>The server replies with the app's xpra display number.</li>
+    <li>The client attaches to that <a href="https://xpra.org/">xpra</a> session over SSH, and chrome's window appears on your laptop.</li>
+  </ol>
+  <p class="muted">xpra does the window forwarding; xpra-apps is the small amount of glue that
+    makes it a single, dependable command.</p>
 
   <h2>Install</h2>
   <p>On the server (Linux, with <a href="https://xpra.org/">xpra</a> installed):</p>
@@ -72,6 +148,7 @@ chrome opened (display :100).</code></pre>
 cd xpra-apps &amp;&amp; ./install.sh server
 nano ~/.config/xpra-apps/apps.conf</code></pre>
 
+  <p>List your apps, one per line:</p>
 <pre><code># NAME      DISPLAY  COMMAND
 chrome      100      exec google-chrome --user-data-dir="$HOME/.config/chrome-xpra"
 codex-cli   tmux     cd ~/projects/myproject &amp;&amp; exec codex</code></pre>
@@ -80,22 +157,22 @@ codex-cli   tmux     cd ~/projects/myproject &amp;&amp; exec codex</code></pre>
 <pre><code>git clone https://github.com/opasch/xpra-apps.git
 cd xpra-apps &amp;&amp; ./install.sh client
 echo 'REMOTE_HOST=myserver' &gt;&gt; ~/.config/xpra-apps/config</code></pre>
+  <p>On a Mac, follow the <a href="macos.html">step-by-step Mac setup guide</a>.</p>
 
   <h2>Use</h2>
-<pre><code>xpra-apps list            # what's running on the server, what's open here
-xpra-apps open chrome     # start if needed, show the window
-xpra-apps detach chrome   # close the window, keep chrome running
-xpra-apps close chrome    # close the window and stop chrome</code></pre>
+<pre><code>xpra-apps list              # what's running on the server, what's open here
+xpra-apps open chrome       # start if needed, then show the window
+xpra-apps detach chrome     # close the window; chrome keeps running
+xpra-apps close chrome      # close the window and stop chrome
+xpra-apps open codex-cli    # tmux apps attach in this terminal</code></pre>
 
-  <h2>How it works</h2>
-  <p>The client asks <code>xpra-apps-server</code> over SSH to start the app in its own
-    <a href="https://xpra.org/">xpra</a> session, then attaches an xpra client to that
-    session. xpra does the window forwarding; xpra-apps is the small amount of glue that
-    makes it a single, dependable command.</p>
-  <p class="muted">Apps aren't bundled. Install them on the server under their own licenses.
+  <p class="muted">Apps aren't bundled: install them on the server under their own licenses.
     For a full remote desktop rather than single windows, see X2Go or xpra's desktop mode.</p>
 
-  <footer>MIT licensed. Not affiliated with the xpra project.</footer>
+  <footer>
+    MIT licensed · <a href="https://github.com/opasch/xpra-apps">Source and documentation on GitHub</a> ·
+    Not affiliated with the xpra project.
+  </footer>
 </main>
 </body>
 </html>
