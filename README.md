@@ -198,6 +198,8 @@ tests/smoke.sh   # needs xpra, Xvfb and xterm; runs client and server on this ma
 The smoke test uses a fake `ssh` that runs commands locally, so it needs no
 server, but it does open (and close) a real xterm window.
 
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Alternatives
 
 If you want a whole remote desktop rather than single windows, look at
